@@ -57,18 +57,18 @@ Start watching:
 watchr watch
 ```
 
-### Pure CLI Mode
+### CLI mode
 
 Watch without a config file:
 
 ```bash
-watchr watch src/ --cmd "cargo test"
+watchr watch --dir src/ --cmd "cargo test"
 ```
 
 Watch with extension filter:
 
 ```bash
-watchr watch src/ --ext rs,toml --cmd "cargo test"
+watchr watch --dir src/ --ext rs,toml --cmd "cargo test"
 ```
 
 ## Configuration
@@ -91,8 +91,10 @@ command = "cargo test"        # Required: command to run on changes
 
 ### Config Resolution
 
-`watchr` seraches for `.watchr.toml` by walking up the directory 
-tree from the current working directory.
+`watchr` searches for `.watchr.toml` by walking up the directory 
+tree from the current working directory. If a file is passed directly
+via `--config`, it is used as-is. Relative paths are resolved to absolute
+before the search begins.
 
 Override with explicit path:
 
@@ -106,34 +108,31 @@ watchr watch --config /path/to/.watch.toml
 
 #### `watchr init`
 
-Generate a `.watchr.toml` template in the current directory.
+Generate a `.watchr.toml` template in the current directory. 
+Fails if `.watchr.toml` already exists.
+
 
 ```bash
 watchr init
 ```
 
-Errors if `.watchr.toml` already exists.
 
 ### `watchr watch`
 
-Starts watching for file chagnes.
+Starts watching for file changes.
 
 **Flags:**  
 - `--config <PATH>`    - Explicit path to config file
-
-- `--dir <DIR>`        - Directory to watch (CLI mode, 
-                         requires --cmd)
-
-- `--cmd <COMMAND>`    - Command to run on changes (CLI mode, 
-                         requires --dir)
-
-- `--ext <EXTENSIONS>` - Comma-separated list of extensions to
-                         filter (CLI mode)
+- `--dir <DIR>`        - Directory to watch (CLI mode, requires --cmd)
+- `--cmd <COMMAND>`    - Command to run on changes (CLI mode, requires --dir)
+- `--ext <EXTENSIONS>` - Comma-separated extensions to filter (CLI mode)
+- `-v, --verbose`      - Increase log verbosity (`-v` info, `-vv` debug, 
+                         `-vvv` trace)
 
 **Examples:**  
 
 ```bash
-# Use .watchr.toml from current directory or parent
+# Use .watchr.toml from current or parent directory
 watchr watch
 
 # Use specific config file
@@ -144,6 +143,9 @@ watchr watch --dir src/ --cmd "cargo test"
 
 # CLI mode: watch src/, filter .rs and .toml files
 watchr watch --dir src/ --cmd "cargo test" --ext rs,toml
+
+# Enable debug logging
+watchr watch -vv
 ```
 
 ## Examples
@@ -201,7 +203,7 @@ command = "npm test --prefix frontend"
 1. **File Watching**: Uses `notify-debouncer-full` for efficient
                       filesystem monitoring
 
-2. **Deboucing**    : Groups rapid file changes within the 
+2. **Debouncing**    : Groups rapid file changes within the 
                       debounce window
 
 3. **Filtering**    : Check file extensions (if specified) before
@@ -237,3 +239,4 @@ MIT © Michael George
 See [ADRs](docs/adr) for detailed architecture decision records: 
 - [ADR-0001: File watching debounce strategy](docs/adr/0001-file-watching-debounce.md)
 - [ADR-0002: TOML config format](docs/adr/0002-config-toml.md)
+- [ADR-0003: Add a library target](docs/adr/0003-add-lib-target.md)
